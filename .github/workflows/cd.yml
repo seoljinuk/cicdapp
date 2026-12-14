@@ -1,0 +1,32 @@
+name: Shop CD
+
+on:
+  workflow_run:
+    workflows: ["Shop CI"]
+    types:
+      - completed
+
+jobs: #  01
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_KEY }}
+          script: |
+            cd ~/cicdapp
+            git pull
+            cat > .env <<EOF
+            DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
+            DB_USERNAME=${{ secrets.DB_USERNAME }}
+            DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            ORACLE_PASSWORD=${{ secrets.ORACLE_PASSWORD }}
+            EOF
+            docker compose pull shop-backend shop-frontend
+            docker compose up -d
+            docker image prune -f
