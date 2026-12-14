@@ -1,0 +1,46 @@
+services:
+  # 오라클 DB (Oracle Database Free)
+  shop-db:
+    image: gvenzl/oracle-free:23-slim
+    container_name: shop-db-ctr
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: ${DB_USERNAME}
+      APP_USER_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - shop-db-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: always
+
+  # 스프링 API 서버
+  shop-backend:
+    build: ./shop-app-cicd
+    image: ${DOCKER_USERNAME:-local}/shop-backend-img:latest
+    container_name: shop-backend-ctr
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@//shop-db:1521/FREEPDB1
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      shop-db:
+        condition: service_healthy
+    restart: always
+
+  # 리액트 화면 (Nginx)
+  shop-frontend:
+    build: ./reactshop-cicd
+    image: ${DOCKER_USERNAME:-local}/shop-frontend-img:latest
+    container_name: shop-frontend-ctr
+    ports:
+      - "80:80"
+    depends_on:
+      - shop-backend
+    restart: always
+
+volumes:
+  shop-db-data:
