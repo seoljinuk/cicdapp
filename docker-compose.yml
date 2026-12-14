@@ -3,6 +3,7 @@ services:
   shop-db:
     image: gvenzl/oracle-free:23-slim
     container_name: shop-db-ctr
+    shm_size: 1g # shared memory(공유 메모리) size
     environment:
       ORACLE_PASSWORD: ${ORACLE_PASSWORD}
       APP_USER: ${DB_USERNAME}
