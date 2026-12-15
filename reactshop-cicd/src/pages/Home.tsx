@@ -42,7 +42,7 @@ export function Home() {
       <div className="page-icon">
         <BagIcon size={40} />
       </div>
-      <h1 className="page-title">쇼핑몰 (자동 배포)</h1>
+      <h1 className="page-title">쇼핑몰</h1>
 
       <div className="callout">
         <span className="callout-icon">
