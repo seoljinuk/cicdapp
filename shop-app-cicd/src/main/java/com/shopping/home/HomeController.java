@@ -16,6 +16,7 @@ public class HomeController {
     // http://localhost:9000/api/home 요청을 처리합니다.
     @GetMapping("/api/home")
     public HomeResponse home() {
-        return new HomeResponse("쇼핑몰에 오신 것을 환영합니다.", CATEGORIES);
+        //return new HomeResponse("쇼핑몰에 오신 것을 환영합니다.", CATEGORIES);
+		return new HomeResponse("CI/CD로 자동 배포된 쇼핑몰입니다.", CATEGORIES);
     }
 }
